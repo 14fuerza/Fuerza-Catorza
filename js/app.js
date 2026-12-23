@@ -166,7 +166,7 @@ function syncAuthAndModeUI() {
     accountLabel.textContent = user ? `${status.profile?.display_name || user.email} · ${roleLabel}` : 'Sign In';
     $('#statStorage').textContent = 'Cloud';
     $('#footerStorageStatus').textContent =
-      'Shared Cloud Mode (Supabase): published albums and photos are synchronized across all authorized visitors and devices.';
+      'Shared Cloud Mode (Supabase): album, photo, member, logo, and site-content changes refresh automatically about every 20 seconds while the page is active.';
     $('#exportBtn').textContent = 'Export metadata';
     $('#importBtn').hidden = true;
     $('#footerAuthBtn').textContent = user ? `Account (${roleLabel})` : 'Sign In';
@@ -186,7 +186,7 @@ function syncAuthAndModeUI() {
       $('#modeBanner').hidden = false;
       $('#modeBannerText').replaceChildren(
         el('span', { className: 'badge emerald', textContent: 'Shared Archive' }),
-        document.createTextNode(' Viewing published archive from Supabase. Sign in to contribute or manage content.')
+        document.createTextNode(' Viewing the shared archive. New photos, albums, and member updates refresh automatically about every 20 seconds. Sign in to contribute.')
       );
       $('#bannerSetupBtn').hidden = true;
     }
@@ -202,12 +202,32 @@ function syncAuthAndModeUI() {
   $('#newAlbum').hidden = !canAlbums;
   $('#hubDropzone').hidden = !canUpload;
   $('#newMember').hidden = !canMembers;
+  $('#brandLogoBtn').hidden = !store.canEditSiteContent();
 
   $('#aAdd').hidden = !canUpload;
   $('#aEdit').hidden = !canAlbums;
   $('#aCover').hidden = !store.canSetCover();
   $('#aDelete').hidden = !canAlbums;
   $('#aDropHint').hidden = !canUpload;
+}
+
+/* ---------- Generation Crest ---------- */
+async function renderBrandLogo() {
+  const img = $('#brandLogoImage');
+  const fallback = $('#brandLogoFallback');
+  if (!img || !fallback) return;
+  freeUrls('brand-logo');
+  const rec = await store.getAsset('logo-gen');
+  if (rec?.source) {
+    img.src = trackUrl('brand-logo', rec.source);
+    img.hidden = false;
+    fallback.hidden = true;
+  } else {
+    img.removeAttribute('src');
+    img.hidden = true;
+    fallback.hidden = false;
+  }
+  $('#brandLogoBtn').hidden = !store.canEditSiteContent();
 }
 
 /* ---------- Image Slots (School Logo, Gen Emblem, Myself Portrait) ---------- */
@@ -271,6 +291,7 @@ async function renderSlot(container) {
   }
 
   container.replaceChildren(frame, actions.length ? el('div', { className: 'slot-actions' }, ...actions) : null);
+  if (id === 'logo-gen') await renderBrandLogo();
 }
 
 async function renderAllSlots() {
@@ -1167,7 +1188,7 @@ function renderMembersGrid() {
   }
 
   $('#members').replaceChildren(
-    ...visible.map((m) =>
+    ...visible.map((m, index) =>
       el(
         'button',
         {
@@ -1175,6 +1196,7 @@ function renderMembersGrid() {
           className: 'member-card',
           onclick: guard(() => openMember(m.id)),
         },
+        el('span', { className: 'member-index', textContent: `FC / ${String(index + 1).padStart(2, '0')}` }),
         el(
           'span',
           { className: 'avatar' },
@@ -1459,6 +1481,33 @@ async function refreshAll() {
   }
 }
 
+/* ---------- Shared Archive Auto Refresh ---------- */
+let sharedRefreshTimer = null;
+let sharedRefreshBusy = false;
+
+async function refreshSharedArchive() {
+  if (!store.isCloud() || document.visibilityState !== 'visible' || sharedRefreshBusy) return;
+  sharedRefreshBusy = true;
+  try {
+    await refreshAll();
+    await renderAllSlots();
+    await renderEditableTexts();
+  } catch (err) {
+    console.warn('Shared archive refresh skipped:', err);
+  } finally {
+    sharedRefreshBusy = false;
+  }
+}
+
+function startSharedArchiveAutoRefresh() {
+  if (sharedRefreshTimer) clearInterval(sharedRefreshTimer);
+  if (!store.isCloud()) return;
+  sharedRefreshTimer = setInterval(refreshSharedArchive, 20000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshSharedArchive();
+  });
+}
+
 /* ---------- Event Binding ---------- */
 function bindEvents() {
   // Global drag safety (never let browser replace page with dropped file)
@@ -1467,6 +1516,22 @@ function bindEvents() {
       if (isFileDrag(e)) e.preventDefault();
     });
   });
+
+  // Generation crest uploader in the header (uses the shared logo-gen asset).
+  $('#brandLogoBtn').addEventListener('click', () =>
+    openFilePicker({
+      multiple: false,
+      onFiles: async ([file]) => {
+        const check = await validateImageFile(file);
+        if (!check.ok) return toast(check.reason, 'error');
+        const processed = await processImage(file, { maxDimension: 1000, quality: 0.9, keepAlpha: true });
+        await store.saveAsset('logo-gen', processed.blob, 'Generation 14 emblem');
+        await renderBrandLogo();
+        for (const slot of $$('[data-slot="logo-gen"]')) await renderSlot(slot);
+        toast('Generation crest updated.', 'success');
+      },
+    })
+  );
 
   // Hero & Archive Hub buttons
   $('#heroAdd').addEventListener('click', () => openFilePicker({ multiple: true, onFiles: (f) => stageFiles(f, null) }));
@@ -1823,10 +1888,12 @@ async function start() {
   });
 
   syncAuthAndModeUI();
+  await renderBrandLogo();
   await initEditableTexts();
   await renderAllSlots();
   await loadAndRenderMembers();
   await loadAndRenderArchive();
+  startSharedArchiveAutoRefresh();
 
   if (status.initError) {
     reportError(status.initError, 'Storage initialization reported a warning.');
