@@ -15,7 +15,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   appName: 'Fuerza Catorza',
   generationLabel: 'Thariq Bin Ziyad · Generation 14',
   // Example: 'https://your-project-ref.supabase.co'
-  SUPABASE_URL: '',
+  SUPABASE_URL:https://14fuerza.github.io/Fuerza-Catorza/#home.supabase.co
   // Example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' (public anon/publishable key ONLY)
   SUPABASE_ANON_KEY: '',
   // Storage buckets (must match supabase/storage_policies.sql)
