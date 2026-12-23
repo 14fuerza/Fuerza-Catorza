@@ -30,6 +30,13 @@ Fuerza-Catorza/
 └── .nojekyll                     # Ensures clean static serving on GitHub Pages
 ```
 
+## Latest Generation XIV Finish
+
+- Continuous single-line **FUERZA CATORZA · SINCE 2024** marquee with reduced-motion support.
+- Uploadable circular Generation 14 crest in the header, backed by the shared site asset store.
+- Individual portrait frames and profile-photo upload for every member card.
+- Cloud Mode refreshes shared photos, albums, member profiles, logos, and editable copy about every 20 seconds while the page is active; background tabs pause refresh to save requests.
+
 ## Key Improvements
 
 1. **Professional Editorial Dark UI**
