@@ -21,7 +21,7 @@
   <header class="site-header">
     <nav class="nav-inner" aria-label="Primary">
       <a class="brand" href="#home">
-        <span class="brand-mark" aria-hidden="true">14</span>
+        <span class="brand-mark" aria-label="Fuerza Catorza generation emblem"><span id="brandLogoFallback">FC</span><img id="brandLogoImage" alt="Fuerza Catorza generation emblem" hidden></span>
         <span class="brand-text">FUERZA CATORZA</span>
       </a>
 
@@ -38,6 +38,7 @@
       </div>
 
       <div class="nav-actions">
+        <button type="button" id="brandLogoBtn" class="brand-logo-edit" hidden>Update crest</button>
         <button type="button" id="accountBtn" class="mode-pill" data-mode="local" aria-haspopup="dialog">
           <span class="mode-label-long" id="accountBtnLabel">Local Mode</span>
         </button>
@@ -51,6 +52,21 @@
       </div>
     </nav>
   </header>
+
+  <div class="generation-ticker" aria-label="Fuerza Catorza since 2024">
+    <div class="ticker-track">
+      <div class="ticker-group">
+        <span>FUERZA CATORZA <i>✦</i> SINCE 2024</span>
+        <span>FUERZA CATORZA <i>✦</i> SINCE 2024</span>
+        <span>FUERZA CATORZA <i>✦</i> SINCE 2024</span>
+      </div>
+      <div class="ticker-group" aria-hidden="true">
+        <span>FUERZA CATORZA <i>✦</i> SINCE 2024</span>
+        <span>FUERZA CATORZA <i>✦</i> SINCE 2024</span>
+        <span>FUERZA CATORZA <i>✦</i> SINCE 2024</span>
+      </div>
+    </div>
+  </div>
 
   <div id="modeBanner" class="status-banner" role="region" aria-label="Storage status">
     <div class="status-banner-inner">
@@ -90,6 +106,11 @@
       </div>
 
       <div id="heroMosaic" class="hero-mosaic" aria-label="Featured archive photographs"></div>
+      <div class="hero-side-index" aria-hidden="true">
+        <span>THARIQ BIN ZIYAD</span>
+        <span class="hero-side-rule"></span>
+        <span>GENERATION XIV · 2024</span>
+      </div>
     </section>
 
     <!-- Members Directory -->
