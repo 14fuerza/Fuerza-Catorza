@@ -346,8 +346,74 @@ async function renderEditableTexts() {
   }
 }
 
+/* ---------- Floating Memory Frames ---------- */
+function renderFloatingMemoryFrames() {
+  const root = $('#floatingMemories');
+  if (!root) return;
+  freeUrls('floating-memories');
+
+  const candidates = allPhotosCache.filter((photo) => photo.thumbSource || photo.fullSource);
+  const chosen = [];
+  if (candidates.length) {
+    const indexes = [0, Math.floor((candidates.length - 1) / 2), candidates.length - 1];
+    for (const index of indexes) {
+      const photo = candidates[index];
+      if (photo && !chosen.some((item) => item.id === photo.id)) chosen.push(photo);
+    }
+  }
+
+  const frameClasses = ['float-memory-frame frame-top', 'float-memory-frame frame-side', 'float-memory-frame frame-bottom'];
+  const frames = chosen.map((photo, index) => {
+    const album = albumsCache.find((item) => item.id === photo.albumId);
+    return el(
+      'button',
+      {
+        type: 'button',
+        className: frameClasses[index],
+        ariaLabel: `Open memory: ${photo.caption || photo.name || album?.name || 'Generation 14 photo'}`,
+        onclick: guard(async () => {
+          await openAlbum(photo.albumId);
+          openViewer(photo.id);
+        }),
+      },
+      el('span', { className: 'float-frame-mat' },
+        el('img', {
+          src: trackUrl('floating-memories', photo.thumbSource || photo.fullSource),
+          alt: photo.caption || photo.name || 'Fuerza Catorza memory',
+          loading: 'lazy',
+          decoding: 'async',
+        })
+      ),
+      el('span', { className: 'float-frame-caption' },
+        el('strong', { textContent: photo.caption || album?.name || 'Generation XIV' }),
+        el('small', { textContent: 'FUERZA CATORZA · 2024' })
+      )
+    );
+  });
+
+  // Preserve the layered photo-frame composition before the archive has any uploads.
+  if (!frames.length) {
+    frames.push(
+      ...frameClasses.slice(0, 2).map((className, index) =>
+        el('div', { className: `${className} is-placeholder`, 'aria-hidden': 'true' },
+          el('span', { className: 'float-frame-mat placeholder-mat' },
+            el('span', { className: 'placeholder-monogram', textContent: 'FC' }),
+            el('span', { className: 'placeholder-number', textContent: '14' })
+          ),
+          el('span', { className: 'float-frame-caption' },
+            el('strong', { textContent: index === 0 ? 'MEMORIES IN THE MAKING' : 'GENERATION XIV' }),
+            el('small', { textContent: 'THARIQ BIN ZIYAD · SINCE 2024' })
+          )
+        )
+      )
+    );
+  }
+  root.replaceChildren(...frames);
+}
+
 /* ---------- Hero Editorial Mosaic ---------- */
 function renderHeroMosaic() {
+  renderFloatingMemoryFrames();
   const mosaic = $('#heroMosaic');
   freeUrls('mosaic');
   const picks = allPhotosCache.slice(0, 6);
