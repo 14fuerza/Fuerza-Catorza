@@ -32,6 +32,10 @@ Fuerza-Catorza/
 
 ## Latest Generation XIV Finish
 
+- Removed the personal “Myself” page so the public-facing archive stays generation-focused.
+- Added subtle floating, clickable photo frames in the hero, populated from archive photos when available and using restrained FC placeholders before the first upload.
+- Refined the visual palette from gold accents to muted sea-glass teal, with enhanced archive/member cards, framed imagery, and section details.
+
 - Continuous single-line **FUERZA CATORZA · SINCE 2024** marquee with reduced-motion support.
 - Uploadable circular Generation 14 crest in the header, backed by the shared site asset store.
 - Individual portrait frames and profile-photo upload for every member card.
