@@ -79,7 +79,9 @@ This project is **build-free** (pure static HTML, CSS, and native ES Modules).
 
 ## Remaining Limitations
 
-- **Supabase credentials are not committed:** Because no live Supabase project URL/key was provided, the deployed site defaults to **Local Mode** until you complete [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
+- **Google OAuth activation:** The Google sign-in flow is present in the UI, but the Google provider must be enabled with OAuth Client ID/Secret in Supabase Authentication settings, and the GitHub Pages callback URL must be allow-listed. Email/password remains available.
+
+- **Supabase Cloud is configured:** the public project URL and publishable key are wired in `js/config.js`. Private secret/service-role keys are not used in the browser. Google OAuth still requires provider credentials and redirect configuration in the Supabase Dashboard.
 - **Large local JSON backups:** Very large local archives (hundreds of MB of photos) can strain browser memory during JSON export because images are base64-encoded. Moving to Supabase Storage eliminates this limitation.
 - **Image transcoding happens client-side:** On older/low-RAM mobile devices, decoding very large raw camera photos (>50 MP) simultaneously can be slow; uploading batches of 10–20 images is recommended.
 - **Live cloud testing:** End-to-end Supabase Auth/RLS/Storage writes require your live Supabase project after running the SQL scripts.
