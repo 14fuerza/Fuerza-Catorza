@@ -42,8 +42,8 @@ import {
   saveOverrideConfig,
   clearOverrideConfig,
   loadOverrideConfig,
-} from './config.js';
-import { ArchiveService } from './storage.js?v=20261224-editor-rbac-v1';
+} from './config.js?v=20261224-cloud-mode-v5';
+import { ArchiveService } from './storage.js?v=20261224-cloud-mode-v5';
 
 const store = new ArchiveService();
 
