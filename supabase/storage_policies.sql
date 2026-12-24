@@ -41,12 +41,7 @@ create policy "archive_photos_insert_contributor_or_admin"
   with check (
     bucket_id = 'archive-photos'
     and (
-      public.is_admin()
-      or (
-        public.is_contributor_or_admin()
-        and (storage.foldername(name))[1] = 'users'
-        and (storage.foldername(name))[2] = auth.uid()::text
-      )
+      public.is_editor_or_admin()
     )
   );
 
