@@ -71,19 +71,19 @@ export class ArchiveService {
   // ---- Role-Based Access Control (UI enforcement; real security is Supabase RLS) ----
   canManageAlbums() {
     if (!this.isCloud()) return true;
-    return this.getAuthState().role === 'admin';
+    return ['admin', 'editor'].includes(this.getAuthState().role);
   }
 
   canUploadPhotos() {
     if (!this.isCloud()) return true;
     const role = this.getAuthState().role;
-    return role === 'admin' || role === 'contributor';
+    return role === 'admin' || role === 'editor';
   }
 
   canEditPhoto(photo) {
     if (!this.isCloud()) return true;
     const { user, role } = this.getAuthState();
-    if (role === 'admin') return true;
+    if (role === 'admin' || role === 'editor') return true;
     if (role === 'contributor' && user && photo?.uploadedBy === user.id) return true;
     return false;
   }
@@ -94,7 +94,7 @@ export class ArchiveService {
 
   canManageMembers() {
     if (!this.isCloud()) return true;
-    return this.getAuthState().role === 'admin';
+    return ['admin', 'editor'].includes(this.getAuthState().role);
   }
 
   canEditSiteContent() {
