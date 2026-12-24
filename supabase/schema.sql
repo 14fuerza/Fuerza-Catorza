@@ -326,28 +326,12 @@ create policy "photos_insert_contributor_or_admin" on public.photos
 
 drop policy if exists "photos_update_owner_or_admin" on public.photos;
 create policy "photos_update_owner_or_admin" on public.photos
-  for update using (
-    public.is_editor_or_admin()
-    or (public.is_contributor_or_admin() and uploaded_by = auth.uid())
-  )
-  with check (
-    public.is_admin()
-    or (
-      public.is_contributor_or_admin()
-      and uploaded_by = auth.uid()
-      and exists (
-        select 1 from public.albums a
-        where a.id = photos.album_id and a.is_published = true
-      )
-    )
-  );
+  for update using (public.is_editor_or_admin())
+  with check (public.is_editor_or_admin());
 
 drop policy if exists "photos_delete_owner_or_admin" on public.photos;
 create policy "photos_delete_owner_or_admin" on public.photos
-  for delete using (
-    public.is_admin()
-    or (public.is_contributor_or_admin() and uploaded_by = auth.uid())
-  );
+  for delete using (public.is_editor_or_admin());
 
 -- MEMBERS policies
 -- Note: direct SELECT on public.members is restricted to admins and row owners
