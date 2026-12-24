@@ -71,11 +71,10 @@ Fuerza-Catorza/
 
 This project is **build-free** (pure static HTML, CSS, and native ES Modules).
 
-1. Ensure repository **Settings → Pages** is set to:
-   - **Source:** Deploy from a branch
-   - **Branch:** `main` / `/ (root)`
-2. Push changes to `main`. GitHub Pages automatically deploys to `https://14fuerza.github.io/Fuerza-Catorza/`.
-3. To enable shared multi-device collaboration for all visitors, follow [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) and commit your **public** `SUPABASE_URL` and `SUPABASE_ANON_KEY` into `js/config.js`.
+1. Ensure repository **Settings → Pages** is set to **Deploy from a branch**, `main` / `/ (root)`.
+2. Push changes to `main`. GitHub Pages publishes the static frontend at `https://14fuerza.github.io/Fuerza-Catorza/`.
+3. The Supabase project URL and public publishable key are already configured in `js/config.js`. Do not put a service-role or secret key in frontend code.
+4. Configure email confirmation and Google OAuth as described in [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
 ## Remaining Limitations
 
@@ -90,3 +89,4 @@ This project is **build-free** (pure static HTML, CSS, and native ES Modules).
 
 - [Technical Audit Report & Bug List](docs/AUDIT_REPORT.md)
 - [Supabase Setup & RLS Guide](docs/SUPABASE_SETUP.md)
+- [Sharing, Collaborating & Adding Photos/Logos](docs/SHARING_AND_CONTRIBUTING.md)
