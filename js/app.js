@@ -1910,6 +1910,7 @@ function bindEvents() {
     submitBtn.disabled = true;
     try {
       if (authMode === 'signin') {
+        sessionStorage.removeItem(ACCESS_INTENT_KEY);
         const access = selectedSignInAccess();
         const authState = await store.cloud.signIn(email, password);
         await verifyRequestedAccess(authState, access);
