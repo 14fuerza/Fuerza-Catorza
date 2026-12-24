@@ -1504,6 +1504,8 @@ function setAuthTab(mode) {
   $('#authSubmitBtn').textContent = isSignUp ? 'Create Account' : 'Sign In';
   $('#authError').hidden = true;
   $('#authInfo').textContent = '';
+  $('#authResendBtn').hidden = true;
+  $('#authResendBtn').disabled = false;
 }
 
 /* ---------- Cloud Setup Dialog ---------- */
@@ -1842,9 +1844,10 @@ function bindEvents() {
       } else {
         const res = await store.cloud.signUp(email, password, displayName);
         if (res.needsEmailConfirmation) {
-          infoEl.textContent = 'Account created! Check your email to confirm your address before signing in.';
+          infoEl.textContent = 'Account created. Open the confirmation email sent to ' + (res.email || email) + '. If it does not arrive, use Resend confirmation email below. The confirmation link returns to this website.';
+          $('#authResendBtn').hidden = false;
         } else {
-          toast('Account created! An admin can promote you to Contributor.', 'success', 5500);
+          toast('Account created! You are signed in. An admin can promote you to Contributor.', 'success', 5500);
           closeDialog(authDlg);
         }
       }
@@ -1852,22 +1855,60 @@ function bindEvents() {
       await renderAllSlots();
       await renderEditableTexts();
     } catch (err) {
-      errEl.textContent = err.message || 'Authentication failed.';
+      const message = err.message || 'Authentication failed.';
+      errEl.textContent = message;
       errEl.hidden = false;
+      if (/email not confirmed|email_not_confirmed/i.test(message)) {
+        infoEl.textContent = 'Your email address has not been confirmed. Check your inbox or request a new confirmation email below.';
+        $('#authResendBtn').hidden = false;
+      }
     } finally {
       submitBtn.disabled = false;
     }
+  });
+
+  $('#authResendBtn')?.addEventListener('click', async () => {
+    const errEl = $('#authError');
+    const infoEl = $('#authInfo');
+    const email = $('#authEmail').value.trim();
+    errEl.hidden = true;
+    if (!email) {
+      errEl.textContent = 'Enter the same email address used to create the account.';
+      errEl.hidden = false;
+      return;
+    }
+    const button = $('#authResendBtn');
+    button.disabled = true;
+    try {
+      await store.cloud.resendSignupConfirmation(email);
+      infoEl.textContent = 'If an unconfirmed account exists for this address, a new confirmation email has been sent. Check Inbox, Spam, and Promotions.';
+      infoEl.hidden = false;
+    } catch (err) {
+      errEl.textContent = err.message || 'Could not resend the confirmation email.';
+      errEl.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // Show the resend action when a user tries to sign in before confirming email.
+  $('#authEmail').addEventListener('input', () => {
+    $('#authResendBtn').hidden = true;
+    $('#authInfo').textContent = '';
   });
 
   $('#googleSignInBtn')?.addEventListener('click', async () => {
     const errEl = $('#authError');
     errEl.hidden = true;
     try {
+      const button = $('#googleSignInBtn');
+      button.disabled = true;
       await store.cloud.signInWithGoogle();
       // Supabase redirects to Google; the session is restored on return.
     } catch (err) {
       errEl.textContent = err.message || 'Google sign-in failed. Check that Google is enabled in Supabase Auth.';
       errEl.hidden = false;
+      $('#googleSignInBtn').disabled = false;
     }
   });
 
