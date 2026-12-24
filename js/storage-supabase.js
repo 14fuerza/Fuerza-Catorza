@@ -170,7 +170,7 @@ export class SupabaseArchiveStore {
   }
 
   async signOut() {
-    const { error } = await this.client.auth.signOut();
+    const { error } = await this.client.auth.signOut({ scope: 'local' });
     if (error) throw this.#wrapError(error, 'Sign-out failed.');
     this.session = null;
     this.profile = null;
