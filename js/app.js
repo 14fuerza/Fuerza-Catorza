@@ -89,7 +89,7 @@ function startPhotoUpload(preselectedAlbumId = null) {
     return;
   }
   if (!store.canUploadPhotos()) {
-    toast('Your account is Visitor (read-only). Ask an administrator to grant Contributor access.', 'error', 6500);
+    toast('Your account is Visitor (read-only). Ask an administrator to grant Editor access.', 'error', 6500);
     return;
   }
   openFilePicker({ multiple: true, onFiles: (files) => stageFiles(files, preselectedAlbumId) });
@@ -193,7 +193,7 @@ function syncAuthAndModeUI() {
     $('#footerAuthBtn').textContent = user ? `Account (${roleLabel})` : 'Sign In';
 
     if (user) {
-      $('#modeBanner').hidden = role === 'admin' || role === 'editor' || role === 'contributor';
+      $('#modeBanner').hidden = role === 'admin' || role === 'editor';
       $('#modeBannerText').replaceChildren(
         el('span', { className: 'badge emerald', textContent: 'Cloud Connected' }),
         document.createTextNode(
@@ -947,7 +947,7 @@ async function stageFiles(files, preselectedAlbumId = null, append = false) {
     const status = store.getStatus();
     toast(status.mode === 'cloud' && !status.user
       ? 'Sign in first to upload photos.'
-      : 'Your account needs Contributor or Admin access to upload photos.', 'error', 6000);
+      : 'Your account needs Editor or Admin access to upload photos.', 'error', 6000);
     return;
   }
   const albums = await store.listAlbums();
@@ -1055,7 +1055,7 @@ function lockUploadUI(locked) {
 
 async function commitStagedUploads() {
   if (!store.canUploadPhotos()) {
-    $('#uError').textContent = 'Your account no longer has permission to upload. Ask an administrator for Contributor access.';
+    $('#uError').textContent = 'Your account no longer has permission to upload. Ask an administrator for Editor access.';
     $('#uError').hidden = false;
     return;
   }
@@ -1898,7 +1898,7 @@ function bindEvents() {
           infoEl.textContent = 'Account created. Open the confirmation email sent to ' + (res.email || email) + '. If it does not arrive, use Resend confirmation email below. The confirmation link returns to this website.';
           $('#authResendBtn').hidden = false;
         } else {
-          toast('Account created! You are signed in. An admin can promote you to Contributor.', 'success', 5500);
+          toast('Account created! You are signed in. An admin can promote you to Editor.', 'success', 5500);
           closeDialog(authDlg);
         }
       }
