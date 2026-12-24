@@ -62,7 +62,7 @@ In Supabase Authentication settings, set the Site URL to `https://14fuerza.githu
 
 In **Supabase Dashboard → Authentication → URL Configuration**:
 - **Site URL:** `https://14fuerza.github.io/Fuerza-Catorza/`
-- **Redirect URLs:** Add `https://14fuerza.github.io/Fuerza-Catorza/**` and `http://localhost:*/**` (for local testing).
+- **Redirect URLs:** Add `https://14fuerza.github.io/Fuerza-Catorza/**` and `http://localhost:3000/**` (for local testing).
 
 ## 5. Enable Google Sign-In (manual provider setup)
 
@@ -104,3 +104,24 @@ If you already uploaded photos in the original single-file website on your brows
 2. Connect Supabase and sign in as an **Admin**.
 3. Open **Account → Migrate local data**.
 4. Albums, photos, emblems, texts, and member profiles from your browser will be uploaded to Supabase. Existing local records stay untouched until you clear them.
+
+
+## 9. Authentication troubleshooting (important)
+
+The application sends signup confirmation and password-reset links back to the exact URL where the request started. Add every URL you actually use under **Authentication → URL Configuration → Redirect URLs**:
+
+- Production: `https://14fuerza.github.io/Fuerza-Catorza/`
+- Production wildcard: `https://14fuerza.github.io/Fuerza-Catorza/**`
+- Local development (if using port 3000): `http://localhost:3000/**`
+
+Set the **Site URL** to the production URL above. If testing on another local port, add that exact port and wildcard too. Do not test the same email link repeatedly: confirmation tokens are single-use and older links may become invalid after a newer confirmation email is requested. Wait at least 10 seconds between resend attempts.
+
+The account dialog provides **Resend confirmation email** after signup or when sign-in reports an unconfirmed email. It also provides **Forgot password?** on the Sign In tab. Check Inbox, Spam, and Promotions. The built-in Supabase mail sender is rate-limited and intended for development/testing; configure a trusted custom SMTP provider under **Project Settings → Authentication → SMTP Settings** before inviting the whole class.
+
+### Google OAuth
+
+The Google button requires a Google OAuth Client ID and Client Secret. Enable Google under **Authentication → Sign In / Providers → Google**, then add the Supabase callback URL shown on that page to the Google Cloud OAuth client's Authorized redirect URIs. Keep the website URL in Supabase Redirect URLs as listed above. Until the provider is enabled and credentials are saved, Google sign-in will return `provider is not enabled`.
+
+### If an email confirmation link says invalid or expired
+
+Request one new confirmation email, wait for it, and open the newest link only once. Make sure the browser lands on the same environment that requested it (GitHub Pages production or the exact localhost port). The app now passes an explicit `emailRedirectTo` for signup and resend requests so the destination is predictable.
