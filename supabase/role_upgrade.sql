@@ -100,4 +100,31 @@ drop policy if exists "site_texts_admin_write" on public.site_texts;
 create policy "site_texts_admin_write" on public.site_texts
   for all using (public.is_editor_or_admin()) with check (public.is_editor_or_admin());
 
+
+-- Storage bucket writes: Editor can manage archive photos and site assets.
+drop policy if exists "archive_photos_insert_contributor_or_admin" on storage.objects;
+create policy "archive_photos_insert_contributor_or_admin"
+  on storage.objects for insert
+  with check (bucket_id = 'archive-photos' and public.is_editor_or_admin());
+drop policy if exists "archive_photos_update_owner_or_admin" on storage.objects;
+create policy "archive_photos_update_owner_or_admin"
+  on storage.objects for update
+  using (bucket_id = 'archive-photos' and public.is_editor_or_admin())
+  with check (bucket_id = 'archive-photos' and public.is_editor_or_admin());
+drop policy if exists "archive_photos_delete_owner_or_admin" on storage.objects;
+create policy "archive_photos_delete_owner_or_admin"
+  on storage.objects for delete
+  using (bucket_id = 'archive-photos' and public.is_editor_or_admin());
+
+drop policy if exists "archive_assets_admin_insert" on storage.objects;
+create policy "archive_assets_admin_insert" on storage.objects for insert
+  with check (bucket_id = 'archive-assets' and public.is_editor_or_admin());
+drop policy if exists "archive_assets_admin_update" on storage.objects;
+create policy "archive_assets_admin_update" on storage.objects for update
+  using (bucket_id = 'archive-assets' and public.is_editor_or_admin())
+  with check (bucket_id = 'archive-assets' and public.is_editor_or_admin());
+drop policy if exists "archive_assets_admin_delete" on storage.objects;
+create policy "archive_assets_admin_delete" on storage.objects for delete
+  using (bucket_id = 'archive-assets' and public.is_editor_or_admin());
+
 commit;
