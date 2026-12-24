@@ -99,7 +99,7 @@ export class ArchiveService {
 
   canEditSiteContent() {
     if (!this.isCloud()) return true;
-    return this.getAuthState().role === 'admin';
+    return ['admin', 'editor'].includes(this.getAuthState().role);
   }
 
   canSetCover() {
