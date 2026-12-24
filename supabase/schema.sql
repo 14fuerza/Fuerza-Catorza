@@ -201,7 +201,8 @@ as $$
 begin
   if new.role is distinct from old.role
      and auth.uid() is not null
-     and auth.uid() <> '9497d583-bb0d-44c7-aace-fd0fb6d92668'::uuid then
+     and auth.uid() is not null
+     and not public.is_admin() then
     raise exception 'Only the Fuerza Catorza owner can change user roles.';
   end if;
   return new;
