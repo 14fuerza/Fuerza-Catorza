@@ -142,7 +142,7 @@ export class SupabaseArchiveStore {
     await this.#loadProfile();
     return {
       ...this.getAuthState(),
-      needsEmailConfirmation: !data.session && !data.user?.identities?.length === false,
+      needsEmailConfirmation: !data.session,
       email: data.user?.email || email,
     };
   }
