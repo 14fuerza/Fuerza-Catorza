@@ -382,6 +382,18 @@
       </div>
 
       <form id="authForm" novalidate>
+        <fieldset id="authAccessField" class="panel-card" style="border:1px solid var(--line);margin:0 0 14px;padding:14px;" aria-describedby="authAccessHint">
+          <legend style="padding:0 6px;font-weight:700;">Choose sign-in access</legend>
+          <label style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;cursor:pointer;">
+            <input type="radio" name="authAccess" value="editor" checked style="margin-top:4px;">
+            <span><strong>Editor</strong><span class="meta" style="display:block;">For accounts already assigned Editor or Admin by an administrator.</span></span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;cursor:pointer;">
+            <input type="radio" name="authAccess" value="visitor" style="margin-top:4px;">
+            <span><strong>Visitor</strong><span class="meta" style="display:block;">For registered Visitor accounts with read-only access.</span></span>
+          </label>
+          <p class="field-hint" id="authAccessHint" style="margin:6px 0 0;">This choice does not change your account role. Supabase verifies the role after sign-in.</p>
+        </fieldset>
         <div id="authNameField" hidden>
           <label for="authDisplayName">Display name</label>
           <input type="text" id="authDisplayName" name="displayName" autocomplete="name" maxlength="80" placeholder="Your full name">
@@ -474,6 +486,6 @@
 
   <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
 
-  <script type="module" src="./js/app.js?v=20261224-cloud-mode-v5"></script>
+  <script type="module" src="./js/app.js?v=20261224-access-choice-v1"></script>
 </body>
 </html>
