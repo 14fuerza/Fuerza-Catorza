@@ -117,6 +117,16 @@ export class SupabaseArchiveStore {
     return this.getAuthState();
   }
 
+  async signInWithGoogle() {
+    const { error } = await this.client.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + window.location.pathname,
+      },
+    });
+    if (error) throw this.#wrapError(error, 'Google sign-in failed.');
+  }
+
   async signUp(email, password, displayName) {
     const { data, error } = await this.client.auth.signUp({
       email,
@@ -345,10 +355,11 @@ export class SupabaseArchiveStore {
     const userId = this.session?.user?.id;
     if (!userId) throw new Error('Please sign in to upload photos.');
     const photoId = id || uid();
-    const ext = extFromMime(mimeType || full.type);
+    const fullExt = extFromMime(mimeType || full.type);
+    const thumbExt = extFromMime(thumb.type || 'image/webp');
     const prefix = `users/${userId}`;
-    const fullPath = `${prefix}/${photoId}-full.${ext}`;
-    const thumbPath = `${prefix}/${photoId}-thumb.${ext}`;
+    const fullPath = `${prefix}/${photoId}-original.${fullExt}`;
+    const thumbPath = `${prefix}/${photoId}-thumb.${thumbExt}`;
 
     const upFull = await this.client.storage
       .from(this.config.PHOTO_BUCKET)
