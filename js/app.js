@@ -1948,17 +1948,43 @@ function bindEvents() {
     }
   });
 
-  $('#authSignOutBtn').addEventListener(
-    'click',
-    guard(async () => {
+  $('#authSignOutBtn').addEventListener('click', async (event) => {
+    event.preventDefault();
+    const button = $('#authSignOutBtn');
+    if (button.disabled) return;
+
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    try {
+      if (!store.isCloud() || !store.cloud) {
+        throw new Error('Cloud authentication is unavailable. Please reload the page and try again.');
+      }
+
       await store.cloud.signOut();
-      closeDialog(authDlg);
-      toast('Signed out.');
-      await refreshAll();
-      await renderAllSlots();
-      await renderEditableTexts();
-    })
-  );
+
+      if (store.getStatus().user) {
+        throw new Error('Supabase did not clear the active session. Please try again.');
+      }
+
+      syncAuthAndModeUI();
+      await closeDialog(authDlg);
+      toast('Signed out successfully.', 'success');
+
+      try {
+        await refreshAll();
+        await renderAllSlots();
+        await renderEditableTexts();
+      } catch (refreshError) {
+        console.error('[Fuerza Catorza] Signed out, but a view could not refresh:', refreshError);
+        reportError(refreshError, 'You are signed out, but some content could not refresh. Reload the page.');
+      }
+    } catch (err) {
+      reportError(err, 'Sign out failed. Please try again.');
+    } finally {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
+  });
 
   $('#authMigrateBtn').addEventListener(
     'click',
