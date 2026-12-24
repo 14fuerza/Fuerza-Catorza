@@ -6,7 +6,7 @@
  * clearly-labeled Local Mode (IndexedDB v3) otherwise.
  */
 
-import { getActiveConfig } from './config.js';
+import { getActiveConfig } from './config.js?v=20261224-cloud-mode-v5';
 import { LocalArchiveStore } from './storage-local.js';
 import { SupabaseArchiveStore } from './storage-supabase.js';
 
