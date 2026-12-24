@@ -4,7 +4,11 @@ Fuerza Catorza runs cleanly out-of-the-box in **Local Mode** (browser IndexedDB)
 
 ---
 
-## 1. Create a Supabase Project
+## 1. Existing Supabase Project
+
+This deployment is connected to the existing project `fuerza-catorza` (`smjirzeofyregxlakqdc`) in the Singapore region. Do not create a second project unless intentionally migrating.
+
+## 1A. Create a Supabase Project (only if replacing the current project)
 
 1. Sign in at [supabase.com](https://supabase.com) and create a new project.
 2. Choose a region close to Indonesia (e.g., **Southeast Asia / Singapore — `ap-southeast-1`**).
@@ -27,10 +31,8 @@ What gets created:
 
 ## 3. Configure Frontend Credentials Safely
 
-1. In Supabase Dashboard, go to **Project Settings → API**.
-2. Copy:
-   - **Project URL** (`https://<project-ref>.supabase.co`)
-   - **anon public** key (or **publishable** key `sb_publishable_...`)
+1. The live public Project URL and publishable key are already set in `js/config.js` for the current project.
+2. Never replace the publishable key with a secret or service-role key.
 
 > **SECURITY RULE:** NEVER copy or commit the **`service_role`** key or `sb_secret_*` key into `js/config.js` or any frontend file. The app actively inspects keys and blocks `service_role` keys programmatically.
 
@@ -56,11 +58,17 @@ Commit and push to `main` so GitHub Pages deploys the connected site for everyon
 
 ## 4. Configure Auth Redirect URLs
 
+In Supabase Authentication settings, set the Site URL to `https://14fuerza.github.io/Fuerza-Catorza/` and add that exact URL plus `https://14fuerza.github.io/Fuerza-Catorza/**` to the allowed redirect URLs.
+
 In **Supabase Dashboard → Authentication → URL Configuration**:
 - **Site URL:** `https://14fuerza.github.io/Fuerza-Catorza/`
 - **Redirect URLs:** Add `https://14fuerza.github.io/Fuerza-Catorza/**` and `http://localhost:*/**` (for local testing).
 
-## 5. Promote Your First Administrator
+## 5. Enable Google Sign-In (manual provider setup)
+
+The app now includes a Google sign-in button. In Supabase Dashboard → Authentication → Sign In / Providers → Google, enable Google and enter the OAuth Client ID and Client Secret from your Google Cloud OAuth application. Add the Supabase callback URL shown on that provider page to the Google Cloud OAuth authorized redirect URIs. The GitHub Pages URL must also be in Supabase's allowed redirect URLs. This provider setup cannot be completed using the database connection alone.
+
+## 6. Promote Your First Administrator
 
 New accounts default to **`visitor`** (read-only) so strangers cannot modify your archive.
 
@@ -74,7 +82,7 @@ New accounts default to **`visitor`** (read-only) so strangers cannot modify you
    ```
 4. Refresh the site. You will now see the **Admin** badge and the **Manage Collaborator Roles** panel inside **Account**.
 
-## 6. Role Permissions Matrix
+## 7. Role Permissions Matrix
 
 | Action | Visitor (Public / Read-only) | Contributor | Admin |
 |---|:---:|:---:|:---:|
@@ -89,7 +97,7 @@ New accounts default to **`visitor`** (read-only) so strangers cannot modify you
 | Upload school/generation logos & edit site texts | — | — | Yes |
 | Promote/demote user roles | — | — | Yes |
 
-## 7. Migrate Existing Local Browser Data
+## 8. Migrate Existing Local Browser Data
 
 If you already uploaded photos in the original single-file website on your browser:
 1. Open the updated site (your IndexedDB `fuerza-catorza` data is preserved automatically).
