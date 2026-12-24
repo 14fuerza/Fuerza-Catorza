@@ -193,12 +193,12 @@ function syncAuthAndModeUI() {
     $('#footerAuthBtn').textContent = user ? `Account (${roleLabel})` : 'Sign In';
 
     if (user) {
-      $('#modeBanner').hidden = role === 'admin' || role === 'contributor';
+      $('#modeBanner').hidden = role === 'admin' || role === 'editor' || role === 'contributor';
       $('#modeBannerText').replaceChildren(
         el('span', { className: 'badge emerald', textContent: 'Cloud Connected' }),
         document.createTextNode(
           role === 'visitor'
-            ? ' Signed in as Visitor (read-only). Ask an administrator to grant Contributor access to upload photos.'
+            ? ' Signed in as Visitor (read-only). Ask an administrator to grant Editor access.'
             : ''
         )
       );
@@ -1488,15 +1488,15 @@ function renderAuthDialog() {
     $('#authUserEmail').textContent = user.email || '';
     const badge = $('#authRoleBadge');
     badge.textContent = role.charAt(0).toUpperCase() + role.slice(1);
-    badge.className = `badge ${role === 'admin' ? 'gold' : role === 'contributor' ? 'emerald' : ''}`;
+    badge.className = `badge ${role === 'admin' ? 'gold' : role === 'editor' ? 'emerald' : ''}`;
     $('#authRoleDesc').textContent =
       role === 'admin'
         ? 'Full access: manage albums, photos, members, site emblems, text, and user roles.'
-        : role === 'contributor'
-          ? 'Contributor access: upload new photos and edit or delete your own uploads.'
-          : 'Visitor access: view published albums and photos. Contact an admin to request upload access.';
+        : role === 'editor'
+          ? 'Editor access: create and manage albums, photos, member information, and site content. User roles remain Admin-only.'
+          : 'Visitor access: view published albums and photos. Contact an admin to request Editor access.';
 
-    $('#authMigrateBtn').hidden = !(role === 'admin' || role === 'contributor');
+    $('#authMigrateBtn').hidden = role !== 'admin';
     const adminPanel = $('#adminPanel');
     adminPanel.hidden = role !== 'admin';
     if (role === 'admin') {
@@ -1526,7 +1526,7 @@ async function loadAdminUsersList() {
             toast(`Updated role for ${p.display_name || p.email} to ${sel.value}.`, 'success');
           }),
         },
-        ['visitor', 'contributor', 'admin'].map((r) => el('option', { value: r, textContent: r.charAt(0).toUpperCase() + r.slice(1) }))
+        ['visitor', 'editor'].map((r) => el('option', { value: r, textContent: r.charAt(0).toUpperCase() + r.slice(1) }))
       );
       sel.value = p.role;
       return el(
