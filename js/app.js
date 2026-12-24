@@ -64,6 +64,10 @@ let authMode = 'signin';
 /* ---------- Shared File Picker ---------- */
 function openFilePicker({ multiple = false, onFiles }) {
   const picker = $('#picker');
+  if (!picker) {
+    toast('The photo picker is unavailable. Reload the page and try again.', 'error');
+    return;
+  }
   picker.value = '';
   picker.multiple = multiple;
   picker.onchange = () => {
@@ -72,6 +76,23 @@ function openFilePicker({ multiple = false, onFiles }) {
     if (files.length) guard(onFiles)(files);
   };
   picker.click();
+}
+
+/** Keep upload actions visible and explain sign-in/role requirements on click. */
+function startPhotoUpload(preselectedAlbumId = null) {
+  const status = store.getStatus();
+  if (status.mode === 'cloud' && !status.user) {
+    toast('Sign in first to add photos to the shared archive.', 'info');
+    const dialog = $('#authDialog');
+    renderAuthDialog();
+    if (!dialog.open) dialog.showModal();
+    return;
+  }
+  if (!store.canUploadPhotos()) {
+    toast('Your account is Visitor (read-only). Ask an administrator to grant Contributor access.', 'error', 6500);
+    return;
+  }
+  openFilePicker({ multiple: true, onFiles: (files) => stageFiles(files, preselectedAlbumId) });
 }
 
 /* ---------- Navigation, Mobile Menu & Scroll Spy ---------- */
@@ -197,14 +218,15 @@ function syncAuthAndModeUI() {
   const canUpload = store.canUploadPhotos();
   const canMembers = store.canManageMembers();
 
-  $('#heroAdd').hidden = !canUpload;
-  $('#hubUpload').hidden = !canUpload;
+  // Keep upload entry points visible; actual permission is checked when clicked.
+  $('#heroAdd').hidden = false;
+  $('#hubUpload').hidden = false;
   $('#newAlbum').hidden = !canAlbums;
   $('#hubDropzone').hidden = !canUpload;
   $('#newMember').hidden = !canMembers;
   $('#brandLogoBtn').hidden = !store.canEditSiteContent();
 
-  $('#aAdd').hidden = !canUpload;
+  $('#aAdd').hidden = false;
   $('#aEdit').hidden = !canAlbums;
   $('#aCover').hidden = !store.canSetCover();
   $('#aDelete').hidden = !canAlbums;
@@ -431,14 +453,12 @@ function renderHeroMosaic() {
             ? 'Upload Generation 14 photographs to populate the featured gallery and camp collections.'
             : 'No published photographs have been added yet. Check back soon.',
         }),
-        store.canUploadPhotos()
-          ? el('button', {
-              type: 'button',
-              className: 'primary',
-              textContent: 'Upload first photos',
-              onclick: () => openFilePicker({ multiple: true, onFiles: (files) => stageFiles(files, null) }),
-            })
-          : null
+        el('button', {
+          type: 'button',
+          className: 'primary',
+          textContent: 'Upload first photos',
+          onclick: () => startPhotoUpload(),
+        })
       )
     );
     return;
@@ -907,12 +927,17 @@ async function renderAlbumDialog() {
 /* ---------- Upload & Staging Pipeline ---------- */
 async function stageFiles(files, preselectedAlbumId = null, append = false) {
   if (!store.canUploadPhotos()) {
-    toast('Sign in as a Contributor or Admin to upload photos.', 'error');
+    const status = store.getStatus();
+    toast(status.mode === 'cloud' && !status.user
+      ? 'Sign in first to upload photos.'
+      : 'Your account needs Contributor or Admin access to upload photos.', 'error', 6000);
     return;
   }
   const albums = await store.listAlbums();
   if (!albums.length) {
-    toast('Create an album first before uploading photos.', 'error');
+    toast(store.canManageAlbums()
+      ? 'Create an album first before uploading photos.'
+      : 'There are no albums yet. Ask an administrator to create one before uploading.', 'error', 6000);
     return;
   }
 
@@ -1012,6 +1037,11 @@ function lockUploadUI(locked) {
 }
 
 async function commitStagedUploads() {
+  if (!store.canUploadPhotos()) {
+    $('#uError').textContent = 'Your account no longer has permission to upload. Ask an administrator for Contributor access.';
+    $('#uError').hidden = false;
+    return;
+  }
   const albumId = $('#uAlbum').value;
   if (!albumId) {
     const err = $('#uError');
@@ -1034,6 +1064,7 @@ async function commitStagedUploads() {
   let saved = 0;
   let duplicates = 0;
   let failed = 0;
+  const failureMessages = [];
 
   try {
     const existing = await store.listPhotosByAlbum(albumId);
@@ -1070,6 +1101,7 @@ async function commitStagedUploads() {
           stagedItems = stagedItems.filter((x) => x !== item);
         } else {
           failed++;
+          failureMessages.push(item.file.name + ': ' + (err?.message || 'Upload failed.'));
           console.error('Upload item failed:', item.file.name, err);
         }
       }
@@ -1087,7 +1119,7 @@ async function commitStagedUploads() {
       closeDialog($('#uploadDialog'));
     } else {
       renderStagedItems();
-      statusEl.textContent = `${failed} photo(s) failed to save and remain in the queue.`;
+      statusEl.textContent = [`${failed} photo(s) failed to save and remain in the queue.`, ...failureMessages.slice(0, 2)].join(' ');
     }
   } finally {
     lockUploadUI(false);
@@ -1604,8 +1636,8 @@ function bindEvents() {
   );
 
   // Hero & Archive Hub buttons
-  $('#heroAdd').addEventListener('click', () => openFilePicker({ multiple: true, onFiles: (f) => stageFiles(f, null) }));
-  $('#hubUpload').addEventListener('click', () => openFilePicker({ multiple: true, onFiles: (f) => stageFiles(f, null) }));
+  $('#heroAdd').addEventListener('click', () => startPhotoUpload());
+  $('#hubUpload').addEventListener('click', () => startPhotoUpload());
   $('#heroBrowse').addEventListener('click', () => $('#fuerza').scrollIntoView({ behavior: 'smooth' }));
   $('#heroSurprise').addEventListener(
     'click',
@@ -1667,7 +1699,7 @@ function bindEvents() {
   const albumDlg = $('#albumDialog');
   bindBackdropClose(albumDlg);
   $('#aClose').addEventListener('click', () => closeDialog(albumDlg));
-  $('#aAdd').addEventListener('click', () => openFilePicker({ multiple: true, onFiles: (f) => stageFiles(f, currentAlbumId) }));
+  $('#aAdd').addEventListener('click', () => startPhotoUpload(currentAlbumId));
   $('#aEdit').addEventListener('click', guard(() => editAlbum(currentAlbumId)));
   $('#aDelete').addEventListener('click', guard(() => deleteAlbum(currentAlbumId)));
   $('#aSearch').addEventListener('input', guard(renderAlbumDialog));
