@@ -2213,3 +2213,38 @@ main section:not(.hero)::before {
 @media (prefers-reduced-motion: reduce) {
   .float-memory-frame { animation: none; }
 }
+
+
+/* ---------- Circular Generation & School Logo Frames ---------- */
+.brand-mark {
+  border-radius: 50%;
+  overflow: hidden;
+  flex: 0 0 30px;
+  aspect-ratio: 1;
+}
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+.hero-emblems .slot .frame {
+  width: 84px;
+  height: 84px;
+  aspect-ratio: 1;
+  padding: 7px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.hero-emblems .slot .frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+@media (max-width: 520px) {
+  .hero-emblems .slot .frame {
+    width: 72px;
+    height: 72px;
+  }
+}
