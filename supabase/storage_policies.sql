@@ -102,15 +102,15 @@ create policy "archive_assets_public_read"
 drop policy if exists "archive_assets_admin_insert" on storage.objects;
 create policy "archive_assets_admin_insert"
   on storage.objects for insert
-  with check (bucket_id = 'archive-assets' and public.is_admin());
+  with check (bucket_id = 'archive-assets' and public.is_editor_or_admin());
 
 drop policy if exists "archive_assets_admin_update" on storage.objects;
 create policy "archive_assets_admin_update"
   on storage.objects for update
-  using (bucket_id = 'archive-assets' and public.is_admin())
-  with check (bucket_id = 'archive-assets' and public.is_admin());
+  using (bucket_id = 'archive-assets' and public.is_editor_or_admin())
+  with check (bucket_id = 'archive-assets' and public.is_editor_or_admin());
 
 drop policy if exists "archive_assets_admin_delete" on storage.objects;
 create policy "archive_assets_admin_delete"
   on storage.objects for delete
-  using (bucket_id = 'archive-assets' and public.is_admin());
+  using (bucket_id = 'archive-assets' and public.is_editor_or_admin());
