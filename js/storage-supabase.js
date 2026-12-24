@@ -128,10 +128,12 @@ export class SupabaseArchiveStore {
   }
 
   async signUp(email, password, displayName) {
+    const redirectTo = window.location.origin + window.location.pathname;
     const { data, error } = await this.client.auth.signUp({
       email,
       password,
       options: {
+        emailRedirectTo: redirectTo,
         data: { display_name: displayName || email.split('@')[0] },
       },
     });
@@ -140,8 +142,29 @@ export class SupabaseArchiveStore {
     await this.#loadProfile();
     return {
       ...this.getAuthState(),
-      needsEmailConfirmation: !data.session,
+      needsEmailConfirmation: !data.session && !data.user?.identities?.length === false,
+      email: data.user?.email || email,
     };
+  }
+
+  async resendSignupConfirmation(email) {
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await this.client.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: redirectTo },
+    });
+    if (error) throw this.#wrapError(error, 'Could not resend confirmation email.');
+    return true;
+  }
+
+  async requestPasswordReset(email) {
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await this.client.auth.resetPasswordForEmail(email, {
+      redirectTo,
+    });
+    if (error) throw this.#wrapError(error, 'Could not send password reset email.');
+    return true;
   }
 
   async signOut() {
