@@ -108,11 +108,11 @@ If you already uploaded photos in the original single-file website on your brows
 
 ## 9. Authentication troubleshooting (important)
 
-The application sends signup confirmation and password-reset links back to the exact URL where the request started. Add every URL you actually use under **Authentication → URL Configuration → Redirect URLs**:
+The application now sends signup confirmation, resend, password-reset, and Google OAuth callbacks to the production website URL, regardless of whether the button was clicked from a local development server or the published website. This prevents email links from sending classmates to a localhost address. Add the following URLs under **Authentication → URL Configuration → Redirect URLs**:
 
 - Production: `https://14fuerza.github.io/Fuerza-Catorza/`
 - Production wildcard: `https://14fuerza.github.io/Fuerza-Catorza/**`
-- Local development (if using port 3000): `http://localhost:3000/**`
+- Optional local-only testing: `http://localhost:3000/**` (not used for production email links)
 
 Set the **Site URL** to the production URL above. If testing on another local port, add that exact port and wildcard too. Do not test the same email link repeatedly: confirmation tokens are single-use and older links may become invalid after a newer confirmation email is requested. Wait at least 10 seconds between resend attempts.
 
@@ -124,4 +124,4 @@ The Google button requires a Google OAuth Client ID and Client Secret. Enable Go
 
 ### If an email confirmation link says invalid or expired
 
-Request one new confirmation email, wait for it, and open the newest link only once. Make sure the browser lands on the same environment that requested it (GitHub Pages production or the exact localhost port). The app now passes an explicit `emailRedirectTo` for signup and resend requests so the destination is predictable.
+Request one new confirmation email, wait for it, and open the newest link only once. Make sure the browser lands on the same environment that requested it (GitHub Pages production or the exact localhost port). The app now uses a fixed production callback URL for signup, resend, password reset, and Google OAuth so the destination is predictable across devices.
