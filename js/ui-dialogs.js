@@ -72,7 +72,7 @@ export function initFormDialog() {
 
   const dismiss = () => {
     dlg.returnValue = '';
-    closeDialog(dlg);
+    dlg.close('');
   };
 
   cancelBtn.addEventListener('click', dismiss);
@@ -87,8 +87,10 @@ export function initFormDialog() {
       form.reportValidity();
       return;
     }
+    // Close synchronously after a valid submit so the close event resolves
+    // the pending form promise consistently across browsers.
     dlg.returnValue = 'ok';
-    closeDialog(dlg);
+    dlg.close('ok');
   });
 
   dlg.addEventListener('close', () => {
@@ -122,6 +124,11 @@ export function askForm(title, { fields = [], msg = '', ok = 'Save', danger = fa
   const fieldsBox = $('#fields');
   const errEl = $('#formError');
   const okBtn = $('#formOk');
+
+  // Prevent a second click from trying to open an already-open native dialog.
+  if (dlg.open) {
+    return Promise.resolve(null);
+  }
 
   if (activeFormResolver) {
     activeFormResolver.resolve(null);
