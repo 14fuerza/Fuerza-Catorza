@@ -1431,6 +1431,7 @@ function renderAuthDialog() {
   $('#authSignedIn').hidden = !isCloud || !user;
   $('#authError').hidden = true;
   $('#authInfo').textContent = '';
+  if (isCloud && !user) setAuthTab(authMode);
 
   if (isCloud && user) {
     const role = status.role || 'visitor';
