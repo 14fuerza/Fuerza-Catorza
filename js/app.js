@@ -43,7 +43,7 @@ import {
   clearOverrideConfig,
   loadOverrideConfig,
 } from './config.js';
-import { ArchiveService } from './storage.js';
+import { ArchiveService } from './storage.js?v=20261224-editor-rbac-v1';
 
 const store = new ArchiveService();
 
