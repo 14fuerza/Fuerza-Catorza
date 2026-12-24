@@ -50,43 +50,13 @@ create policy "archive_photos_insert_contributor_or_admin"
 drop policy if exists "archive_photos_update_owner_or_admin" on storage.objects;
 create policy "archive_photos_update_owner_or_admin"
   on storage.objects for update
-  using (
-    bucket_id = 'archive-photos'
-    and (
-      public.is_admin()
-      or (
-        public.is_contributor_or_admin()
-        and (storage.foldername(name))[1] = 'users'
-        and (storage.foldername(name))[2] = auth.uid()::text
-      )
-    )
-  )
-  with check (
-    bucket_id = 'archive-photos'
-    and (
-      public.is_admin()
-      or (
-        public.is_contributor_or_admin()
-        and (storage.foldername(name))[1] = 'users'
-        and (storage.foldername(name))[2] = auth.uid()::text
-      )
-    )
-  );
+  using (bucket_id = 'archive-photos' and public.is_editor_or_admin())
+  with check (bucket_id = 'archive-photos' and public.is_editor_or_admin());
 
 drop policy if exists "archive_photos_delete_owner_or_admin" on storage.objects;
 create policy "archive_photos_delete_owner_or_admin"
   on storage.objects for delete
-  using (
-    bucket_id = 'archive-photos'
-    and (
-      public.is_admin()
-      or (
-        public.is_contributor_or_admin()
-        and (storage.foldername(name))[1] = 'users'
-        and (storage.foldername(name))[2] = auth.uid()::text
-      )
-    )
-  );
+  using (bucket_id = 'archive-photos' and public.is_editor_or_admin());
 
 -- 3. archive-assets policies (school logo, generation emblem, profile photo, member avatars)
 drop policy if exists "archive_assets_public_read" on storage.objects;
