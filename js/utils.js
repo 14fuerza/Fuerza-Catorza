@@ -317,15 +317,16 @@ export async function processPhotoPair(file) {
       return { blob, width, height };
     };
 
-    const full = await render(1920, 0.84);
+    // Preserve the exact uploaded original in Supabase Storage.
+    // Only the separate preview/thumbnail is resized and encoded for fast browsing.
     const thumb = await render(480, 0.78);
     return {
-      full: full.blob,
+      full: file,
       thumb: thumb.blob,
-      width: full.width,
-      height: full.height,
-      sizeBytes: full.blob.size,
-      mimeType: full.blob.type || 'image/webp',
+      width: srcW,
+      height: srcH,
+      sizeBytes: file.size,
+      mimeType: file.type || 'image/jpeg',
     };
   } finally {
     if (typeof source.close === 'function') source.close();
