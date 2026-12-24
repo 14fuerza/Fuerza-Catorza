@@ -108,6 +108,10 @@ export class ArchiveService {
   }
 
   // ---- Delegated Store API ----
+  onArchiveChange(cb) {
+    return this.cloud ? this.cloud.subscribeToArchiveChanges(cb) : () => {};
+  }
+
   onAuthChange(cb) {
     return this.cloud ? this.cloud.onAuthChange(cb) : () => {};
   }
