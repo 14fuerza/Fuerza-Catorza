@@ -6,25 +6,25 @@
 :root {
   color-scheme: dark;
 
-  --bg: #070d19;
-  --bg-elevated: #0b1324;
-  --surface: #101a2e;
-  --surface-raised: #16223a;
-  --surface-hover: #1c2c4a;
-  --line: #24324e;
-  --line-strong: #314469;
+  --bg: #090e13;
+  --bg-elevated: #0e161f;
+  --surface: #15202c;
+  --surface-raised: #1e2c3b;
+  --surface-hover: #26384a;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.22);
   --line-gold: rgba(201, 169, 97, 0.36);
 
   --text: #f3f6fb;
   --text-secondary: #c5d0e3;
   --muted: #8f9db6;
 
-  --emerald: #10b981;
+  --emerald: #6ee7b7;
   --emerald-soft: rgba(16, 185, 129, 0.14);
-  --emerald-btn: #047857;
-  --emerald-btn-hover: #059669;
+  --emerald-btn: #15803d;
+  --emerald-btn-hover: #16a34a;
 
-  --gold: #c9a961;
+  --gold: #fcd34d;
   --gold-soft: rgba(201, 169, 97, 0.12);
 
   --danger: #f87171;
@@ -34,8 +34,8 @@
   --warning: #fbbf24;
   --warning-soft: rgba(251, 191, 36, 0.12);
 
-  --font-serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Playfair Display", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --radius-sm: 6px;
   --radius: 10px;
