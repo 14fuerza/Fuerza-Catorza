@@ -104,7 +104,7 @@ export class ArchiveService {
 
   canSetCover() {
     if (!this.isCloud()) return true;
-    return this.getAuthState().role === 'admin';
+    return ['admin', 'editor'].includes(this.getAuthState().role);
   }
 
   // ---- Delegated Store API ----
