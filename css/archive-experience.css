@@ -1,0 +1,51 @@
+/* ==========================================================================
+   FUERZA CATORZA — Premium Archive Experience
+   Structural view system and editorial section explorer.
+   ========================================================================== */
+main > section { display: none !important; }
+main > section.is-current-view { display: block !important; }
+main > section#home.is-current-view { display: grid !important; }
+main > section#explore.is-current-view { display: block !important; }
+main > section[hidden] { display: none !important; }
+
+.explore-hub { min-height: calc(100vh - 110px); }
+.explore-intro { max-width: 780px; margin: 0 auto 54px; text-align: center; }
+.explore-intro h2 { margin-top: 16px; font-size: clamp(44px, 6vw, 76px); line-height: .98; font-weight: 500; }
+.explore-intro h2 em { color: var(--gold); font-family: var(--font-serif); font-weight: 400; }
+.explore-intro .lead { max-width: 580px; margin: 22px auto 0; color: var(--text-secondary); font-size: 15px; line-height: 1.85; }
+.explore-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.explore-card {
+  position: relative; display: flex; min-height: 238px; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+  padding: 25px; overflow: hidden; text-align: left; white-space: normal;
+  border: 1px solid rgba(214,198,165,.17); border-radius: 5px;
+  background: linear-gradient(145deg,rgba(39,55,67,.88),rgba(14,22,30,.98));
+  transition: transform .35s var(--ease), border-color .35s var(--ease), background .35s var(--ease);
+}
+.explore-card::before { content:""; position:absolute; inset:0; background: radial-gradient(ellipse at 85% 5%,rgba(214,198,165,.14),transparent 55%); opacity:.7; pointer-events:none; }
+.explore-card::after { content:""; position:absolute; width:150px; height:150px; right:-48px; top:-48px; border:1px solid rgba(214,198,165,.16); border-radius:50%; box-shadow:0 0 0 18px rgba(214,198,165,.025),0 0 0 38px rgba(214,198,165,.018); pointer-events:none; }
+.explore-card:hover { transform:translateY(-5px); border-color:rgba(214,198,165,.55); background:linear-gradient(145deg,#2a3b48,#111c26); }
+.explore-card-featured { grid-column:span 2; min-height:300px; background:linear-gradient(125deg,rgba(54,68,77,.96),rgba(16,25,34,.98)); }
+.explore-card-index,.explore-card-title,.explore-card-copy,.explore-card-action { position:relative; z-index:1; }
+.explore-card-index { margin-bottom:auto; color:var(--gold); font-size:9px; font-weight:700; letter-spacing:.2em; }
+.explore-card-title { margin-top:26px; color:var(--text); font-family:var(--font-serif); font-size:clamp(28px,3vw,42px); font-weight:500; line-height:1.05; }
+.explore-card-copy { max-width:310px; margin-top:9px; color:#aeb8bf; font-size:12px; line-height:1.7; }
+.explore-card-action { margin-top:20px; color:var(--gold); font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.explore-footnote { display:flex; justify-content:space-between; gap:16px; margin-top:36px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:9px; letter-spacing:.17em; }
+.section-back { display:inline-flex; align-items:center; gap:9px; margin-bottom:34px; padding:7px 0; min-height:auto; border:0; background:transparent; color:var(--gold); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+.section-back:hover { background:transparent; color:var(--text); }
+.section-back span { font-size:17px; }
+@media(max-width:900px) { .explore-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .explore-card-featured { grid-column:span 2; } }
+@media(max-width:560px) {
+ .explore-intro { margin-bottom:34px; text-align:left; }
+ .explore-intro h2 { font-size:clamp(42px,12vw,60px); }
+ .explore-intro .lead { margin-left:0; font-size:13px; }
+ .explore-grid { grid-template-columns:1fr 1fr; gap:9px; }
+ .explore-card,.explore-card-featured { grid-column:auto; min-height:190px; padding:15px; }
+ .explore-card-featured { grid-column:span 2; min-height:230px; }
+ .explore-card-title { font-size:25px; }
+ .explore-card-copy { font-size:11px; }
+ .explore-card-index { font-size:8px; }
+ .explore-footnote { font-size:8px; flex-direction:column; }
+ .section-back { margin-bottom:24px; }
+}
+@media(prefers-reduced-motion:reduce) { .explore-card { transition:none; } .explore-card:hover { transform:none; } }
