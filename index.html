@@ -38,8 +38,8 @@
 
       <div class="nav-actions">
         <button type="button" id="brandLogoBtn" class="brand-logo-edit" hidden>Update crest</button>
-        <button type="button" id="accountBtn" class="mode-pill" data-mode="local" aria-haspopup="dialog">
-          <span class="mode-label-long" id="accountBtnLabel">Local Mode</span>
+        <button type="button" id="accountBtn" class="mode-pill" data-mode="connecting" aria-haspopup="dialog">
+          <span class="mode-label-long" id="accountBtnLabel">Connecting…</span>
         </button>
         <button type="button" id="menuBtn" class="icon-btn" aria-expanded="false" aria-controls="menu" aria-label="Toggle navigation menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -67,7 +67,7 @@
     </div>
   </div>
 
-  <div id="modeBanner" class="status-banner" role="region" aria-label="Storage status">
+  <div id="modeBanner" class="status-banner" role="region" aria-label="Storage status" hidden>
     <div class="status-banner-inner">
       <p id="modeBannerText">
         <span class="badge warning">Local Mode</span>
@@ -474,6 +474,6 @@
 
   <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
 
-  <script type="module" src="./js/app.js?v=20261224-role-system-v4"></script>
+  <script type="module" src="./js/app.js?v=20261224-cloud-mode-v5"></script>
 </body>
 </html>
