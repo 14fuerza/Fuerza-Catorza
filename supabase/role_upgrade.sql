@@ -3,14 +3,14 @@
 -- The existing owner account is the ONLY account allowed to assign roles.
 begin;
 
-alter table public.profiles drop constraint if exists profiles_role_check;
-alter table public.profiles add constraint profiles_role_check
-  check (role in ('visitor', 'editor', 'admin'));
-
--- Preserve existing contributor access by migrating it to Editor.
+-- Preserve existing contributor access before tightening the role constraint.
 alter table public.profiles disable trigger trg_profiles_role_guard;
 update public.profiles set role = 'editor' where role = 'contributor';
 alter table public.profiles enable trigger trg_profiles_role_guard;
+
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check
+  check (role in ('visitor', 'editor', 'admin'));
 
 create or replace function public.is_editor_or_admin()
 returns boolean language sql stable security definer set search_path = public
