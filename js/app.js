@@ -119,61 +119,77 @@ function startPhotoUpload(preselectedAlbumId = null) {
 function initNavigation() {
   const menuBtn = $('#menuBtn');
   const menu = $('#menu');
+  const viewSections = $$('main section[id]');
+  const navLinks = $$('#menu a');
+  const validViews = new Set(viewSections.map((section) => section.id));
 
   const setMenuOpen = (open) => {
     menu.classList.toggle('open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
   };
 
+  const showView = (id, { updateHistory = true, scroll = true } = {}) => {
+    const targetId = validViews.has(id) ? id : 'home';
+    for (const section of viewSections) {
+      const active = section.id === targetId;
+      section.classList.toggle('is-current-view', active);
+      section.hidden = !active;
+    }
+    document.body.dataset.view = targetId;
+    for (const link of navLinks) {
+      const match = link.hash === `#${targetId}` ||
+        (targetId === 'arabic' || targetId === 'english' || targetId === 'quran' || targetId === 'dorm' || targetId === 'class') && link.hash === '#explore';
+      link.classList.toggle('active', match);
+      if (match) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    if (updateHistory && window.location.hash !== `#${targetId}`) {
+      window.history.pushState({ view: targetId }, '', `#${targetId}`);
+    }
+    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    setMenuOpen(false);
+  };
+
   menuBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     setMenuOpen(!menu.classList.contains('open'));
   });
-
   menu.addEventListener('click', (e) => {
-    if (e.target.closest('a')) setMenuOpen(false);
-  });
-
-  document.addEventListener('click', (e) => {
-    if (menu.classList.contains('open') && !menu.contains(e.target) && !menuBtn.contains(e.target)) {
-      setMenuOpen(false);
+    const link = e.target.closest('a[href^="#"]');
+    if (link) {
+      e.preventDefault();
+      showView(link.hash.slice(1));
     }
   });
-
+  document.addEventListener('click', (e) => {
+    if (menu.classList.contains('open') && !menu.contains(e.target) && !menuBtn.contains(e.target)) setMenuOpen(false);
+    const opener = e.target.closest('[data-open-section]');
+    if (opener) showView(opener.dataset.openSection);
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menu.classList.contains('open')) {
       setMenuOpen(false);
       menuBtn.focus();
     }
   });
+  window.addEventListener('popstate', () => showView(location.hash.slice(1) || 'home', { updateHistory: false, scroll: true }));
+  window.addEventListener('hashchange', () => {
+    const id = location.hash.slice(1);
+    if (validViews.has(id) && document.body.dataset.view !== id) showView(id, { updateHistory: false, scroll: true });
+  });
 
-  const sections = $$('main section[id]');
-  const navLinks = $$('#menu a');
-
-  const updateSpy = () => {
-    let current = sections[0]?.id || 'home';
-    const threshold = window.innerHeight * 0.35;
-    for (const sec of sections) {
-      if (sec.getBoundingClientRect().top <= threshold) {
-        current = sec.id;
-      }
-    }
-    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 6;
-    if (atBottom && sections.length) {
-      current = sections[sections.length - 1].id;
-    }
-    for (const link of navLinks) {
-      const match = link.hash === `#${current}`;
-      link.classList.toggle('active', match);
-      if (match) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    }
-  };
-
-  window.addEventListener('scroll', updateSpy, { passive: true });
-  updateSpy();
+  for (const section of viewSections) {
+    if (section.id === 'home' || section.id === 'explore') continue;
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'section-back';
+    back.dataset.openSection = 'explore';
+    back.innerHTML = '<span aria-hidden="true">←</span> Back to explore';
+    section.prepend(back);
+  }
+  const initial = location.hash.slice(1);
+  showView(validViews.has(initial) ? initial : 'home', { updateHistory: false, scroll: false });
 }
-
 /* ---------- Status UI & RBAC Sync ---------- */
 function syncAuthAndModeUI() {
   const status = store.getStatus();
@@ -1676,7 +1692,7 @@ function bindEvents() {
   // Hero & Archive Hub buttons
   $('#heroAdd').addEventListener('click', () => startPhotoUpload());
   $('#hubUpload').addEventListener('click', () => startPhotoUpload());
-  $('#heroBrowse').addEventListener('click', () => $('#fuerza').scrollIntoView({ behavior: 'smooth' }));
+  $('#heroBrowse').addEventListener('click', () => { location.hash = '#explore'; });
   $('#heroSurprise').addEventListener(
     'click',
     guard(async () => {
