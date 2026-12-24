@@ -221,13 +221,15 @@ function syncAuthAndModeUI() {
   // Keep upload entry points visible; actual permission is checked when clicked.
   $('#heroAdd').hidden = false;
   $('#hubUpload').hidden = false;
-  $('#newAlbum').hidden = !canAlbums;
+  // Keep the action visible; the handler explains access instead of silently hiding it.
+  $('#newAlbum').hidden = false;
   $('#hubDropzone').hidden = !canUpload;
   $('#newMember').hidden = !canMembers;
   $('#brandLogoBtn').hidden = !store.canEditSiteContent();
 
   $('#aAdd').hidden = false;
-  $('#aEdit').hidden = !canAlbums;
+  // Keep edit visible; server-side RLS and the handler still enforce Admin access.
+  $('#aEdit').hidden = false;
   $('#aCover').hidden = !store.canSetCover();
   $('#aDelete').hidden = !canAlbums;
   $('#aDropHint').hidden = !canUpload;
@@ -752,6 +754,13 @@ function albumFormFields(album) {
 }
 
 async function createAlbum() {
+  if (!store.canManageAlbums()) {
+    const status = store.getStatus();
+    toast(status.mode === 'cloud' && !status.user
+      ? 'Sign in with the administrator account to create albums.'
+      : 'Only an Admin can create albums in the shared archive.', 'error', 6500);
+    return;
+  }
   const r = await askForm('Create new album', { fields: albumFormFields(null), ok: 'Create album' });
   if (!r?.name) return;
   await store.createAlbum({
@@ -765,6 +774,14 @@ async function createAlbum() {
 }
 
 async function editAlbum(id) {
+  if (!id) return toast('Open an album before editing it.', 'error');
+  if (!store.canManageAlbums()) {
+    const status = store.getStatus();
+    toast(status.mode === 'cloud' && !status.user
+      ? 'Sign in with the administrator account to edit albums.'
+      : 'Only an Admin can edit albums in the shared archive.', 'error', 6500);
+    return;
+  }
   const album = await store.getAlbum(id);
   if (!album) return toast('Album not found.', 'error');
   const r = await askForm('Edit album', { fields: albumFormFields(album), ok: 'Save changes' });
