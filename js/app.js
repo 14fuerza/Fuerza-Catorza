@@ -42,8 +42,8 @@ import {
   saveOverrideConfig,
   clearOverrideConfig,
   loadOverrideConfig,
-} from './config.js?v=20261224-cloud-mode-v5';
-import { ArchiveService } from './storage.js?v=20261224-cloud-mode-v5';
+} from './config.js?v=20261224-access-choice-v1';
+import { ArchiveService } from './storage.js?v=20261224-access-choice-v1';
 
 const store = new ArchiveService();
 
@@ -60,6 +60,26 @@ let currentMemberId = null;
 let stagedItems = [];
 let isSavingUpload = false;
 let authMode = 'signin';
+const ACCESS_INTENT_KEY = 'fc_signin_access_intent';
+
+function selectedSignInAccess() {
+  return document.querySelector('input[name="authAccess"]:checked')?.value || 'editor';
+}
+
+function roleMatchesRequestedAccess(role, access) {
+  return access === 'editor' ? ['admin', 'editor'].includes(role) : role === 'visitor';
+}
+
+async function verifyRequestedAccess(authState, access) {
+  const actualRole = authState?.role || 'visitor';
+  if (roleMatchesRequestedAccess(actualRole, access)) return authState;
+  await store.cloud.signOut();
+  throw new Error(
+    access === 'editor'
+      ? 'Access denied: this Supabase account is Visitor. Ask an Admin to assign the Editor role, then sign in again.'
+      : 'Access denied: this Supabase account is Editor/Admin. Choose Editor to continue.'
+  );
+}
 
 /* ---------- Shared File Picker ---------- */
 function openFilePicker({ multiple = false, onFiles }) {
@@ -1550,6 +1570,7 @@ function setAuthTab(mode) {
   $('#tabSignIn').setAttribute('aria-selected', String(!isSignUp));
   $('#tabSignUp').setAttribute('aria-selected', String(isSignUp));
   $('#authNameField').hidden = !isSignUp;
+  $('#authAccessField').hidden = isSignUp;
   $('#authPassword').setAttribute('autocomplete', isSignUp ? 'new-password' : 'current-password');
   $('#authSubmitBtn').textContent = isSignUp ? 'Create Account' : 'Sign In';
   $('#authError').hidden = true;
@@ -1889,8 +1910,10 @@ function bindEvents() {
     submitBtn.disabled = true;
     try {
       if (authMode === 'signin') {
-        await store.cloud.signIn(email, password);
-        toast('Signed in successfully.', 'success');
+        const access = selectedSignInAccess();
+        const authState = await store.cloud.signIn(email, password);
+        await verifyRequestedAccess(authState, access);
+        toast(`Signed in successfully as ${access === 'editor' ? 'Editor' : 'Visitor'}.`, 'success');
         closeDialog(authDlg);
       } else {
         const res = await store.cloud.signUp(email, password, displayName);
@@ -1985,9 +2008,12 @@ function bindEvents() {
     try {
       const button = $('#googleSignInBtn');
       button.disabled = true;
+      const access = authMode === 'signup' ? 'visitor' : selectedSignInAccess();
+      sessionStorage.setItem(ACCESS_INTENT_KEY, access);
       await store.cloud.signInWithGoogle();
       // Supabase redirects to Google; the session is restored on return.
     } catch (err) {
+      sessionStorage.removeItem(ACCESS_INTENT_KEY);
       const message = err.message || 'Google sign-in failed.';
       errEl.textContent = /provider is not enabled/i.test(message)
         ? 'Google sign-in is not activated in Supabase yet. The project owner must enable Google and add the OAuth Client ID and Client Secret in Supabase Authentication → Providers → Google.'
@@ -2111,6 +2137,16 @@ async function start() {
   bindEvents();
 
   const status = await store.init();
+  let accessReturnError = '';
+  const pendingAccess = sessionStorage.getItem(ACCESS_INTENT_KEY);
+  if (pendingAccess && status.user) {
+    sessionStorage.removeItem(ACCESS_INTENT_KEY);
+    try {
+      await verifyRequestedAccess(status, pendingAccess);
+    } catch (err) {
+      accessReturnError = err.message || 'The selected access does not match this account role.';
+    }
+  }
   store.onAuthChange(async () => {
     await refreshAll();
     await renderAllSlots();
@@ -2134,6 +2170,14 @@ async function start() {
   }
 
   document.body.dataset.ready = '1';
+
+  if (accessReturnError) {
+    renderAuthDialog();
+    const dialog = $('#authDialog');
+    if (dialog && !dialog.open) dialog.showModal();
+    $('#authError').textContent = accessReturnError;
+    $('#authError').hidden = false;
+  }
 
   // Shareable entry points: Guest browsing stays public/read-only; Admin is
   // only a shortcut to the existing sign-in flow and never grants a role.
