@@ -130,7 +130,7 @@ export class SupabaseArchiveStore {
   }
 
   async signUp(email, password, displayName) {
-    const redirectTo = window.location.origin + window.location.pathname;
+    const redirectTo = AUTH_REDIRECT_URL;
     const { data, error } = await this.client.auth.signUp({
       email,
       password,
@@ -150,7 +150,7 @@ export class SupabaseArchiveStore {
   }
 
   async resendSignupConfirmation(email) {
-    const redirectTo = window.location.origin + window.location.pathname;
+    const redirectTo = AUTH_REDIRECT_URL;
     const { error } = await this.client.auth.resend({
       type: 'signup',
       email,
@@ -161,7 +161,7 @@ export class SupabaseArchiveStore {
   }
 
   async requestPasswordReset(email) {
-    const redirectTo = window.location.origin + window.location.pathname;
+    const redirectTo = AUTH_REDIRECT_URL;
     const { error } = await this.client.auth.resetPasswordForEmail(email, {
       redirectTo,
     });
