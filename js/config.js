@@ -6,10 +6,9 @@
  * - NEVER place a `service_role` key, database password, or private API secret
  *   in frontend code. This file is served publicly on GitHub Pages.
  *
- * Leaving SUPABASE_URL and SUPABASE_ANON_KEY empty keeps the app in Local Mode
- * (browser IndexedDB preview/fallback), clearly labeled in the interface.
- * Administrators can also test a connection via the in-app "Cloud Setup" panel
- * before committing values here.
+ * The current public project URL and publishable key are configured below.
+ * Local Mode remains available as a browser-only fallback if cloud initialization fails.
+ * Administrators can test a different project via the in-app Cloud Setup panel.
  */
 export const DEFAULT_CONFIG = Object.freeze({
   appName: 'Fuerza Catorza',
