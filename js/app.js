@@ -1506,6 +1506,7 @@ function setAuthTab(mode) {
   $('#authInfo').textContent = '';
   $('#authResendBtn').hidden = true;
   $('#authResendBtn').disabled = false;
+  $('#authResetBtn').hidden = isSignUp;
 }
 
 /* ---------- Cloud Setup Dialog ---------- */
@@ -1867,6 +1868,31 @@ function bindEvents() {
     }
   });
 
+  $('#authResetBtn')?.addEventListener('click', async () => {
+    const errEl = $('#authError');
+    const infoEl = $('#authInfo');
+    const email = $('#authEmail').value.trim();
+    errEl.hidden = true;
+    if (!email) {
+      errEl.textContent = 'Enter your account email first.';
+      errEl.hidden = false;
+      return;
+    }
+    const button = $('#authResetBtn');
+    button.disabled = true;
+    try {
+      await store.cloud.requestPasswordReset(email);
+      infoEl.textContent = 'If an account exists for this address, a password reset link has been sent. Check Inbox, Spam, and Promotions.';
+      infoEl.hidden = false;
+    } catch (err) {
+      errEl.textContent = err.message || 'Could not send password reset email.';
+      errEl.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  let resendCooldownUntil = 0;
   $('#authResendBtn')?.addEventListener('click', async () => {
     const errEl = $('#authError');
     const infoEl = $('#authInfo');
@@ -1878,7 +1904,12 @@ function bindEvents() {
       return;
     }
     const button = $('#authResendBtn');
+    if (Date.now() < resendCooldownUntil) {
+      infoEl.textContent = 'Please wait a few seconds before requesting another confirmation email.';
+      return;
+    }
     button.disabled = true;
+    resendCooldownUntil = Date.now() + 10000;
     try {
       await store.cloud.resendSignupConfirmation(email);
       infoEl.textContent = 'If an unconfirmed account exists for this address, a new confirmation email has been sent. Check Inbox, Spam, and Promotions.';
@@ -1894,6 +1925,7 @@ function bindEvents() {
   // Show the resend action when a user tries to sign in before confirming email.
   $('#authEmail').addEventListener('input', () => {
     $('#authResendBtn').hidden = true;
+    $('#authResetBtn').hidden = authMode === 'signup';
     $('#authInfo').textContent = '';
   });
 
