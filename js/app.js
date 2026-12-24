@@ -1972,6 +1972,10 @@ async function start() {
   await loadAndRenderMembers();
   await loadAndRenderArchive();
   startSharedArchiveAutoRefresh();
+  // Realtime handles normal updates; the 20-second refresh remains a recovery fallback.
+  store.onArchiveChange(() => {
+    if (document.visibilityState === 'visible') guard(refreshSharedArchive)();
+  });
 
   if (status.initError) {
     reportError(status.initError, 'Storage initialization reported a warning.');
