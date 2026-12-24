@@ -2134,6 +2134,26 @@ async function start() {
   }
 
   document.body.dataset.ready = '1';
+
+  // Shareable entry points: Guest browsing stays public/read-only; Admin is
+  // only a shortcut to the existing sign-in flow and never grants a role.
+  const requestedAccess = new URLSearchParams(window.location.search).get('access');
+  if (requestedAccess === 'guest') {
+    document.body.dataset.entryMode = 'guest';
+    document.body.dataset.ready = '1';
+  } else if (requestedAccess === 'admin') {
+    document.body.dataset.entryMode = 'admin';
+    const authDialog = $('#authDialog');
+    renderAuthDialog();
+    if (authDialog && !authDialog.open) authDialog.showModal();
+    if (store.getStatus().mode !== 'cloud') {
+      toast('Admin access requires the connected Cloud Mode and an existing Admin account.', 'error', 6500);
+    } else if (!store.getStatus().user) {
+      $('#authEmail')?.focus();
+    } else if (store.getStatus().role !== 'admin') {
+      toast('This account is not an Admin. Access remains restricted.', 'error', 6500);
+    }
+  }
 }
 
 start().catch((err) => {
