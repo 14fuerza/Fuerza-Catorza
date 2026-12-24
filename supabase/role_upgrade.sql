@@ -67,17 +67,15 @@ drop policy if exists "photos_insert_contributor_or_admin" on public.photos;
 create policy "photos_insert_contributor_or_admin" on public.photos
   for insert with check (
     public.is_editor_or_admin()
-    or (uploaded_by = auth.uid() and exists (
-      select 1 from public.albums a where a.id = photos.album_id and a.is_published = true
-    ))
+    and (public.is_admin() or uploaded_by = auth.uid())
   );
 drop policy if exists "photos_update_owner_or_admin" on public.photos;
 create policy "photos_update_owner_or_admin" on public.photos
-  for update using (public.is_editor_or_admin() or uploaded_by = auth.uid())
-  with check (public.is_editor_or_admin() or uploaded_by = auth.uid());
+  for update using (public.is_editor_or_admin())
+  with check (public.is_editor_or_admin());
 drop policy if exists "photos_delete_owner_or_admin" on public.photos;
 create policy "photos_delete_owner_or_admin" on public.photos
-  for delete using (public.is_editor_or_admin() or uploaded_by = auth.uid());
+  for delete using (public.is_editor_or_admin());
 
 -- Members: Admin and Editor can manage the full directory.
 drop policy if exists "members_select_owner_or_admin" on public.members;
