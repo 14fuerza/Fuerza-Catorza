@@ -18,7 +18,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   email text,
   display_name text not null default '',
-  role text not null default 'visitor' check (role in ('visitor', 'contributor', 'admin')),
+  role text not null default 'visitor' check (role in ('visitor', 'editor', 'admin')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -137,9 +137,22 @@ set search_path = public
 as $$
   select exists (
     select 1 from public.profiles
-    where id = auth.uid() and role in ('contributor', 'admin')
+    where id = auth.uid() and role in ('editor', 'admin')
   );
 $$;
+
+create or replace function public.is_editor_or_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('editor', 'admin')
+  );
+$;
 
 -- -----------------------------------------------------------------------------
 -- 4. Triggers (updated_at, auto-profile creation, role-escalation guard)
@@ -272,26 +285,26 @@ create policy "profiles_update_own_or_admin" on public.profiles
 -- ALBUMS policies
 drop policy if exists "albums_select_published_or_admin" on public.albums;
 create policy "albums_select_published_or_admin" on public.albums
-  for select using (is_published = true or public.is_admin());
+  for select using (is_published = true or public.is_editor_or_admin());
 
 drop policy if exists "albums_admin_insert" on public.albums;
 create policy "albums_admin_insert" on public.albums
-  for insert with check (public.is_admin());
+  for insert with check (public.is_editor_or_admin());
 
 drop policy if exists "albums_admin_update" on public.albums;
 create policy "albums_admin_update" on public.albums
-  for update using (public.is_admin())
-  with check (public.is_admin());
+  for update using (public.is_editor_or_admin())
+  with check (public.is_editor_or_admin());
 
 drop policy if exists "albums_admin_delete" on public.albums;
 create policy "albums_admin_delete" on public.albums
-  for delete using (public.is_admin());
+  for delete using (public.is_editor_or_admin());
 
 -- PHOTOS policies
 drop policy if exists "photos_select_published_or_owner_or_admin" on public.photos;
 create policy "photos_select_published_or_owner_or_admin" on public.photos
   for select using (
-    public.is_admin()
+    public.is_editor_or_admin()
     or uploaded_by = auth.uid()
     or (
       is_published = true
@@ -305,7 +318,7 @@ create policy "photos_select_published_or_owner_or_admin" on public.photos
 drop policy if exists "photos_insert_contributor_or_admin" on public.photos;
 create policy "photos_insert_contributor_or_admin" on public.photos
   for insert with check (
-    public.is_admin()
+    public.is_editor_or_admin()
     or (
       public.is_contributor_or_admin()
       and uploaded_by = auth.uid()
@@ -319,7 +332,7 @@ create policy "photos_insert_contributor_or_admin" on public.photos
 drop policy if exists "photos_update_owner_or_admin" on public.photos;
 create policy "photos_update_owner_or_admin" on public.photos
   for update using (
-    public.is_admin()
+    public.is_editor_or_admin()
     or (public.is_contributor_or_admin() and uploaded_by = auth.uid())
   )
   with check (
@@ -347,11 +360,11 @@ create policy "photos_delete_owner_or_admin" on public.photos
 -- Visitors read from public.members_public view instead.
 drop policy if exists "members_select_owner_or_admin" on public.members;
 create policy "members_select_owner_or_admin" on public.members
-  for select using (public.is_admin() or user_id = auth.uid());
+  for select using (public.is_editor_or_admin() or user_id = auth.uid());
 
 drop policy if exists "members_insert_admin" on public.members;
 create policy "members_insert_admin" on public.members
-  for insert with check (public.is_admin());
+  for insert with check (public.is_editor_or_admin());
 
 drop policy if exists "members_update_owner_or_admin" on public.members;
 create policy "members_update_owner_or_admin" on public.members
@@ -360,7 +373,7 @@ create policy "members_update_owner_or_admin" on public.members
 
 drop policy if exists "members_delete_admin" on public.members;
 create policy "members_delete_admin" on public.members
-  for delete using (public.is_admin());
+  for delete using (public.is_editor_or_admin());
 
 -- SITE_ASSETS policies
 drop policy if exists "site_assets_public_select" on public.site_assets;
@@ -369,8 +382,8 @@ create policy "site_assets_public_select" on public.site_assets
 
 drop policy if exists "site_assets_admin_write" on public.site_assets;
 create policy "site_assets_admin_write" on public.site_assets
-  for all using (public.is_admin())
-  with check (public.is_admin());
+  for all using (public.is_editor_or_admin())
+  with check (public.is_editor_or_admin());
 
 -- SITE_TEXTS policies
 drop policy if exists "site_texts_public_select" on public.site_texts;
@@ -379,8 +392,8 @@ create policy "site_texts_public_select" on public.site_texts
 
 drop policy if exists "site_texts_admin_write" on public.site_texts;
 create policy "site_texts_admin_write" on public.site_texts
-  for all using (public.is_admin())
-  with check (public.is_admin());
+  for all using (public.is_editor_or_admin())
+  with check (public.is_editor_or_admin());
 
 -- -----------------------------------------------------------------------------
 -- 7. Seed Default Albums & Editorial Texts (idempotent)
