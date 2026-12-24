@@ -1938,7 +1938,10 @@ function bindEvents() {
       await store.cloud.signInWithGoogle();
       // Supabase redirects to Google; the session is restored on return.
     } catch (err) {
-      errEl.textContent = err.message || 'Google sign-in failed. Check that Google is enabled in Supabase Auth.';
+      const message = err.message || 'Google sign-in failed.';
+      errEl.textContent = /provider is not enabled/i.test(message)
+        ? 'Google sign-in is not activated in Supabase yet. The project owner must enable Google and add the OAuth Client ID and Client Secret in Supabase Authentication → Providers → Google.'
+        : message;
       errEl.hidden = false;
       $('#googleSignInBtn').disabled = false;
     }
