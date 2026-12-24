@@ -1859,6 +1859,18 @@ function bindEvents() {
     }
   });
 
+  $('#googleSignInBtn')?.addEventListener('click', async () => {
+    const errEl = $('#authError');
+    errEl.hidden = true;
+    try {
+      await store.cloud.signInWithGoogle();
+      // Supabase redirects to Google; the session is restored on return.
+    } catch (err) {
+      errEl.textContent = err.message || 'Google sign-in failed. Check that Google is enabled in Supabase Auth.';
+      errEl.hidden = false;
+    }
+  });
+
   $('#authSignOutBtn').addEventListener(
     'click',
     guard(async () => {
