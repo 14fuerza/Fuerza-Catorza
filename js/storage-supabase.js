@@ -504,6 +504,25 @@ export class SupabaseArchiveStore {
     }
   }
 
+  // ---- Realtime archive updates ----
+  subscribeToArchiveChanges(callback) {
+    if (!this.client) return () => {};
+    const channel = this.client
+      .channel('fuerza-catorza-archive-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'albums' }, callback)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'photos' }, callback)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, callback)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, callback)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'site_assets' }, callback)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'site_texts' }, callback)
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.warn('Archive Realtime channel status:', status);
+        }
+      });
+    return () => { this.client?.removeChannel(channel); };
+  }
+
   // ---- Export Cloud Metadata Snapshot (JSON backup) ----
   async exportRawBackup() {
     const [albums, photos, members, texts] = await Promise.all([
