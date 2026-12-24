@@ -12,6 +12,8 @@
 
 import { uid, extFromMime } from './utils.js';
 
+const AUTH_REDIRECT_URL = 'https://14fuerza.github.io/Fuerza-Catorza/';
+
 export class SupabaseArchiveStore {
   constructor(config) {
     this.config = config;
@@ -121,7 +123,7 @@ export class SupabaseArchiveStore {
     const { error } = await this.client.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin + window.location.pathname,
+        redirectTo: AUTH_REDIRECT_URL,
       },
     });
     if (error) throw this.#wrapError(error, 'Google sign-in failed.');
