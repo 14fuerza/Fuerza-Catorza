@@ -11,7 +11,7 @@ values
     'archive-photos',
     'archive-photos',
     true,
-    10485760, -- 10 MB per optimized photo/thumbnail/cover
+    20971520, -- 20 MB per original photo/thumbnail/cover
     array['image/webp', 'image/jpeg', 'image/png']
   ),
   (
